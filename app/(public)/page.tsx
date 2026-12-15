@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -155,7 +155,7 @@ export default function HomePage() {
             className="relative"
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/40 shadow-2xl shadow-primary/20">
-              <Image
+              <SafeImage
                 src={HERO_IMAGE}
                 alt="Freshly baked pizza with melted cheese and basil"
                 fill
@@ -218,7 +218,7 @@ export default function HomePage() {
                     href={`/menu?category=${encodeURIComponent(category)}`}
                     className="group relative block h-48 overflow-hidden rounded-2xl border border-border/60 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    <Image
+                    <SafeImage
                       src={meta.image}
                       alt={category}
                       fill

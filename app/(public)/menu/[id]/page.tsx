@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -190,7 +190,7 @@ export default function MenuItemDetailPage() {
         >
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border/60 bg-muted shadow-xl shadow-primary/10">
             {images[activeImage] ? (
-              <Image
+              <SafeImage
                 src={images[activeImage]}
                 alt={item.itemName}
                 fill
@@ -227,7 +227,7 @@ export default function MenuItemDetailPage() {
                   }`}
                   aria-label={`View image ${index + 1}`}
                 >
-                  <Image src={image} alt={`${item.itemName} image ${index + 1}`} fill sizes="80px" className="object-cover" />
+                  <SafeImage src={image} alt={`${item.itemName} image ${index + 1}`} fill sizes="80px" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -243,7 +243,7 @@ export default function MenuItemDetailPage() {
               <div className="flex items-start gap-3">
                 <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary">
                   {vendorImage ? (
-                    <Image src={vendorImage} alt={vendorName} fill sizes="48px" className="object-cover" />
+                    <SafeImage src={vendorImage} alt={vendorName} fill sizes="48px" className="object-cover" />
                   ) : (
                     <Store className="size-5" />
                   )}

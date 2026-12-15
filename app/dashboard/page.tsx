@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -172,7 +172,7 @@ function MiniOrderRow({ order, showVendor = true }: { order: Order; showVendor?:
     <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/50 p-3">
       <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
         {order.itemImage ? (
-          <Image src={order.itemImage} alt={order.itemName} fill sizes="48px" className="object-cover" />
+          <SafeImage src={order.itemImage} alt={order.itemName} fill sizes="48px" className="object-cover" />
         ) : (
           <div className="flex size-full items-center justify-center text-primary">
             <Pizza className="size-5" />
@@ -551,7 +551,7 @@ function VendorOverview({ data }: { data: VendorDashboard }) {
                 >
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {item.image ? (
-                      <Image src={item.image} alt={item.itemName} fill sizes="48px" className="object-cover" />
+                      <SafeImage src={item.image} alt={item.itemName} fill sizes="48px" className="object-cover" />
                     ) : (
                       <div className="flex size-full items-center justify-center text-primary">
                         <Pizza className="size-5" />

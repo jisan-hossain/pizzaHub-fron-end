@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import {
   Check,
@@ -399,7 +399,7 @@ function VendorMenuView() {
               <CardContent className="flex flex-col gap-4 p-4 sm:flex-row">
                 <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:h-36 sm:w-36">
                   {item.image ? (
-                    <Image
+                    <SafeImage
                       src={item.image}
                       alt={item.itemName}
                       fill
@@ -830,7 +830,7 @@ function AdminMenuView() {
                 <CardContent className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:p-5">
                   <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:h-24 sm:w-32">
                     {item.image ? (
-                      <Image
+                      <SafeImage
                         src={item.image}
                         alt={item.itemName}
                         fill
@@ -965,7 +965,7 @@ function AdminMenuView() {
               <div className="space-y-4">
                 <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-muted">
                   {selectedItem.image ? (
-                    <Image
+                    <SafeImage
                       src={selectedItem.image}
                       alt={selectedItem.itemName}
                       fill

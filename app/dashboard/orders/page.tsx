@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import {
   Ban,
@@ -371,7 +371,7 @@ export default function OrdersPage() {
               <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
                 <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:h-20 sm:w-28">
                   {order.itemImage ? (
-                    <Image
+                    <SafeImage
                       src={order.itemImage}
                       alt={order.itemName}
                       fill
@@ -507,7 +507,7 @@ export default function OrdersPage() {
                 <div className="flex gap-4 rounded-xl border border-border/70 bg-muted/25 p-3">
                   <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {selectedOrder.itemImage ? (
-                      <Image
+                      <SafeImage
                         src={selectedOrder.itemImage}
                         alt={selectedOrder.itemName}
                         fill

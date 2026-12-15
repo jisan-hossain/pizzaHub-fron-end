@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import {
   AtSign,
@@ -233,13 +233,15 @@ export default function SettingsPage() {
                 <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-muted/25 p-4 sm:flex-row sm:items-center">
                   <div className="relative mx-auto flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-background bg-primary/10 text-2xl font-bold text-primary shadow-lg sm:mx-0">
                     {imageUrl ? (
-                      <Image
+                      <SafeImage
                         src={imageUrl}
                         alt="Profile photo preview"
                         fill
                         sizes="96px"
                         unoptimized
                         className="object-cover"
+                        fallbackClassName="bg-primary/10 text-2xl font-bold"
+                        fallback={getInitials(name || profile.name)}
                       />
                     ) : (
                       getInitials(name || profile.name)

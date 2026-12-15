@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Suspense } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -554,7 +554,7 @@ function MenuItemForm() {
                       key={`${image}-${index}`}
                       className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border/70 bg-muted"
                     >
-                      <Image
+                      <SafeImage
                         src={image}
                         alt={`Dish photo ${index + 1}`}
                         fill

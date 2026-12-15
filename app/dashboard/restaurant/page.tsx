@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -428,7 +428,7 @@ export default function RestaurantProfilePage() {
                 <Label>Restaurant cover image</Label>
                 {form.restaurantImage ? (
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border/70 bg-muted">
-                    <Image
+                    <SafeImage
                       src={form.restaurantImage}
                       alt="Restaurant cover preview"
                       fill
@@ -547,7 +547,7 @@ export default function RestaurantProfilePage() {
           <Card className="overflow-hidden border-border/70 bg-card/90">
             <div className="relative aspect-[16/10] w-full bg-muted">
               {form.restaurantImage ? (
-                <Image
+                <SafeImage
                   src={form.restaurantImage}
                   alt="Storefront cover preview"
                   fill

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Suspense } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -313,7 +313,7 @@ function SignupForm() {
           <div className="flex items-center gap-4 rounded-2xl border border-border/70 bg-muted/25 p-3.5">
             <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
               {previewUrl ? (
-                <Image src={previewUrl} alt="Profile photo preview" fill sizes="64px" unoptimized className="object-cover" />
+                <SafeImage src={previewUrl} alt="Profile photo preview" fill sizes="64px" unoptimized className="object-cover" />
               ) : (
                 <Camera className="size-6 text-muted-foreground" />
               )}

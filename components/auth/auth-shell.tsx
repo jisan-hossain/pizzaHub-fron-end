@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { ArrowLeft, Crown, ShieldCheck, Sparkles, Store } from "lucide-react";
 
@@ -26,7 +26,7 @@ export function AuthShell({
       <div className="grid overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-2xl shadow-primary/10 lg:min-h-[680px] lg:grid-cols-[0.92fr_1.08fr]">
         {/* Visual side */}
         <div className="relative hidden overflow-hidden lg:block">
-          <Image
+          <SafeImage
             src={AUTH_IMAGE}
             alt="Fresh pizza on a wooden table"
             fill

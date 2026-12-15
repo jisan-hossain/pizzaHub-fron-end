@@ -36,7 +36,7 @@ export const CATEGORY_META: Record<
     shortLabel: "Specialty Pizzas",
     description: "Chef-crafted recipes with bold sauces, artisan cheeses and premium toppings.",
     image:
-      "https://images.unsplash.com/photo-1548365328-8b849e07c3c6?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=80",
     accent: "from-amber-600/85",
   },
   "Sides & Appetizers": {

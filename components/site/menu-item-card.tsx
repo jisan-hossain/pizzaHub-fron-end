@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { ArrowUpRight, Crown, MapPin, Pizza } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ export function MenuItemCard({ item, className }: { item: MenuItem; className?: 
     >
       <Link href={`/menu/${item.id}`} className="relative block aspect-[4/3] overflow-hidden bg-muted">
         {item.image ? (
-          <Image
+          <SafeImage
             src={item.image}
             alt={item.itemName}
             fill
