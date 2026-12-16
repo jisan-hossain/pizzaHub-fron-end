@@ -60,7 +60,7 @@ interface TransactionsResponse {
 }
 
 function TransactionStatusBadge({ status }: { status: string }) {
-  const normalized = (status || "").toLowerCase();
+  const normalized = (status ?? "").toLowerCase();
   const isVerified = normalized === "verified";
   const isPending = normalized === "pending";
   return (
@@ -332,7 +332,7 @@ export default function AdminTransactionsPage() {
                       {formatStripeAmount(transaction.amount, transaction.currency)}
                     </p>
                     <p className="text-[11px] text-muted-foreground">
-                      {transaction.amount.toLocaleString()} {transaction.currency.toLowerCase()} cents · one-time
+                      {(transaction.amount ?? 0).toLocaleString()} {(transaction.currency ?? "usd").toLowerCase()} cents · one-time
                     </p>
                   </div>
                   <Button variant="outline" size="sm" className="rounded-lg" onClick={() => setSelected(transaction)}>
@@ -407,7 +407,7 @@ export default function AdminTransactionsPage() {
                         {formatStripeAmount(selected.amount, selected.currency)}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        {selected.amount.toLocaleString()} {selected.currency.toLowerCase()} cents
+                        {(selected.amount ?? 0).toLocaleString()} {(selected.currency ?? "usd").toLowerCase()} cents
                       </p>
                     </div>
                   </div>

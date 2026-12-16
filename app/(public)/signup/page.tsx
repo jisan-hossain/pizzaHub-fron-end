@@ -31,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { getErrorMessage, uploadImage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
 import type { AppUser, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +140,7 @@ function SignupForm() {
     try {
       const payload = {
         name: name.trim(),
-        email: email.trim().toLowerCase(),
+        email: (email || "").trim().toLowerCase(),
         password,
         role,
         ...(imageUrl ? { image: imageUrl } : {}),
@@ -152,7 +153,7 @@ function SignupForm() {
         error?: { message?: string } | null;
       };
       if (result.error) {
-        setFormError(result.error.message || "We could not create your account. Please try again.");
+        setFormError(getAuthErrorMessage(result.error, "We could not create your account. Please try again."));
         return;
       }
 
@@ -185,7 +186,7 @@ function SignupForm() {
       const callbackURL = `${window.location.origin}/dashboard`;
       const { error } = await authClient.signIn.social({ provider: "google", callbackURL });
       if (error) {
-        setFormError(error.message || "Google sign-in could not be started. Please try again.");
+        setFormError(getAuthErrorMessage(error, "Google sign-in could not be started. Please try again."));
         setGoogleLoading(false);
       }
     } catch {

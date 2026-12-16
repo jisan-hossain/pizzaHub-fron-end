@@ -1,9 +1,9 @@
 import { createAuthClient } from "better-auth/react";
 
-const serverUrl = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:5001").replace(/\/$/, "");
+import { SERVER_URL } from "@/lib/server-url";
 
 export const authClient = createAuthClient({
-  baseURL: serverUrl,
+  baseURL: SERVER_URL || undefined,
   fetchOptions: {
     credentials: "include",
   },

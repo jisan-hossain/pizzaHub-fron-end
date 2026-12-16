@@ -1,4 +1,6 @@
-export const API_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:5001").replace(/\/$/, "");
+import { API_URL } from "@/lib/server-url";
+
+export { API_URL };
 
 export class ApiError extends Error {
   status: number;
@@ -32,6 +34,13 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   } else if (body !== undefined) {
     requestHeaders.set("Content-Type", "application/json");
     init.body = JSON.stringify(body);
+  }
+
+  if (!API_URL) {
+    throw new ApiError(
+      0,
+      "The PizzaHub server URL is not configured. Please set NEXT_PUBLIC_SERVER_URL."
+    );
   }
 
   let response: Response;

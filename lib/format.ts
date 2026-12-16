@@ -3,7 +3,7 @@ export function formatCurrency(amount: number | string | null | undefined, curre
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: currency.toUpperCase(),
+      currency: (currency || "USD").toUpperCase(),
       minimumFractionDigits: 2,
     }).format(value);
   } catch {
@@ -69,6 +69,7 @@ export function truncate(value: string, length = 120) {
   return value.length > length ? `${value.slice(0, length).trim()}…` : value;
 }
 
-export function titleCase(value: string) {
-  return value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
+export function titleCase(value?: string | null) {
+  if (!value) return "";
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

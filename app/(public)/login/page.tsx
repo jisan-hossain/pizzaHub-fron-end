@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
 
 function LoginForm() {
   const router = useRouter();
@@ -33,7 +34,7 @@ function LoginForm() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setFormError(null);
-    if (!email.trim() || !password) {
+    if (!email.trim() || !password.trim()) {
       setFormError("Please enter your email and password.");
       return;
     }
@@ -45,7 +46,7 @@ function LoginForm() {
         callbackURL: safeRedirect,
       });
       if (error) {
-        setFormError(error.message || "Invalid email or password. Please try again.");
+        setFormError(getAuthErrorMessage(error, "Invalid email or password. Please try again."));
         return;
       }
       await refresh();
@@ -69,7 +70,7 @@ function LoginForm() {
         callbackURL,
       });
       if (error) {
-        setFormError(error.message || "Google sign-in could not be started. Please try again.");
+        setFormError(getAuthErrorMessage(error, "Google sign-in could not be started. Please try again."));
         setGoogleLoading(false);
       }
     } catch {
