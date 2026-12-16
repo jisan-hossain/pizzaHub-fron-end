@@ -31,7 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { getErrorMessage, uploadImage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { getAuthErrorMessage, getOAuthCallbackErrorMessage } from "@/lib/auth-errors";
 import type { AppUser, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +51,7 @@ function SignupForm() {
   const redirectParam = searchParams.get("redirect") || "";
   const safeRedirect = redirectParam.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "";
   const initialRole: Role = roleParam === "vendor" ? "vendor" : "customer";
+  const oauthErrorCode = searchParams.get("error");
 
   const [role, setRole] = React.useState<Role>(initialRole);
   const [name, setName] = React.useState("");
@@ -63,7 +64,9 @@ function SignupForm() {
   const [uploading, setUploading] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [googleLoading, setGoogleLoading] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
+  const [formError, setFormError] = React.useState<string | null>(() =>
+    getOAuthCallbackErrorMessage(oauthErrorCode)
+  );
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const objectUrlRef = React.useRef<string | null>(null);
@@ -183,8 +186,14 @@ function SignupForm() {
     setFormError(null);
     setGoogleLoading(true);
     try {
-      const callbackURL = `${window.location.origin}/dashboard`;
-      const { error } = await authClient.signIn.social({ provider: "google", callbackURL });
+      const callbackURL = `${window.location.origin}${safeRedirect || "/dashboard"}`;
+      const redirectQuery = safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : "";
+      const errorCallbackURL = `${window.location.origin}/signup${redirectQuery}`;
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL,
+        errorCallbackURL,
+      });
       if (error) {
         setFormError(getAuthErrorMessage(error, "Google sign-in could not be started. Please try again."));
         setGoogleLoading(false);
@@ -291,6 +300,9 @@ function SignupForm() {
           {googleLoading ? <Loader2 className="size-4 animate-spin" /> : <GoogleIcon className="size-4" />}
           Continue with Google
         </Button>
+        <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+          Google sign-up creates a customer account. Restaurant owners should sign up with email below.
+        </p>
 
         <div className="flex items-center gap-3">
           <Separator className="flex-1" />

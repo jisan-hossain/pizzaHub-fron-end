@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { getAuthErrorMessage, getOAuthCallbackErrorMessage } from "@/lib/auth-errors";
 
 function LoginForm() {
   const router = useRouter();
@@ -23,13 +23,16 @@ function LoginForm() {
 
   const redirectParam = searchParams.get("redirect") || "";
   const safeRedirect = redirectParam.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "/dashboard";
+  const oauthErrorCode = searchParams.get("error");
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [googleLoading, setGoogleLoading] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
+  const [formError, setFormError] = React.useState<string | null>(() =>
+    getOAuthCallbackErrorMessage(oauthErrorCode)
+  );
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -64,10 +67,14 @@ function LoginForm() {
     setFormError(null);
     setGoogleLoading(true);
     try {
-      const callbackURL = `${window.location.origin}${safeRedirect === "/dashboard" ? "/dashboard" : safeRedirect}`;
+      const callbackURL = `${window.location.origin}${safeRedirect}`;
+      const redirectQuery =
+        redirectParam && safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : "";
+      const errorCallbackURL = `${window.location.origin}/login${redirectQuery}`;
       const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL,
+        errorCallbackURL,
       });
       if (error) {
         setFormError(getAuthErrorMessage(error, "Google sign-in could not be started. Please try again."));

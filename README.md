@@ -215,7 +215,7 @@ Browser smoke/E2E verification (headless Chrome via CDP against local Next dev s
 - Select labels rendered proper text (e.g. "All statuses"), theme toggle switched light/dark, and mobile viewport (390×844) layouts rendered cleanly for home/menu.
 - No `alert()` calls; accessibility/console errors were cleaned up (Base UI `render` buttons now set `nativeButton={false}` when rendering links; select roots supply `items` labels).
 
-Backend verification: `pizzaHub-back-end` integration suite passed **218/218** checks with a running server and real configured test keys.
+Backend verification: `pizzaHub-back-end` integration suite passed **222/222** checks with a running server and real configured test keys.
 
 Limitations / not tested end-to-end automatically:
 
