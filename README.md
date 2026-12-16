@@ -4,6 +4,21 @@ Customer, vendor, and admin marketplace UI for PizzaHub, built with Next.js 16 A
 
 This project is **frontend-only**: there are no Next.js API route handlers or server actions. All authentication, uploads, marketplace data, Stripe calls, and admin actions go through the Express backend at `NEXT_PUBLIC_SERVER_URL` (`pizzaHub-back-end`). The old `app/api/auth/[...all]/route.ts` handler and frontend-side auth config were removed.
 
+## Demo Accounts (Production Demo)
+
+The production demo environment includes two permanent Better Auth email/password accounts:
+
+| Role | Name | Email | Password | Main dashboard route |
+| --- | --- | --- | --- | --- |
+| Admin | PizzaHub Demo Admin | `demo.admin@pizzahub.com` | `Admin@12345` | `/dashboard/menu` (Menu Moderation) |
+| Vendor | Marco Rossi (Forno Rosso Pizzeria) | `demo.vendor@pizzahub.com` | `Vendor@12345` | `/dashboard/menu` (Menu Management) |
+
+- **Live login page:** https://pizza-hub-front-end-ashy.vercel.app/login
+- **Admin dashboard:** https://pizza-hub-front-end-ashy.vercel.app/dashboard (overview), https://pizza-hub-front-end-ashy.vercel.app/dashboard/menu (approve/reject pending menu items), `/dashboard/users` (users and vendors), `/dashboard/orders` (all orders), and `/dashboard/transactions` (Premium transactions).
+- **Vendor dashboard:** https://pizza-hub-front-end-ashy.vercel.app/dashboard/menu (manage Forno Rosso Pizzeria dishes), `/dashboard/menu/new` (add a dish), `/dashboard/orders` (incoming orders), and `/dashboard/restaurant` (restaurant profile).
+- Both accounts were created through Better Auth email signup (server-side password hashing) and persist in the production `pizzaHub.users` / `pizzaHub.accounts` collections. The Admin account's `role` was set to `admin` directly in MongoDB.
+- These credentials are for demo/review use only. Change or remove them before using the deployment for real customer data.
+
 ## Tech Stack
 
 - Next.js 16.4 (App Router, Turbopack) + React 19
@@ -200,7 +215,7 @@ Browser smoke/E2E verification (headless Chrome via CDP against local Next dev s
 - Select labels rendered proper text (e.g. "All statuses"), theme toggle switched light/dark, and mobile viewport (390×844) layouts rendered cleanly for home/menu.
 - No `alert()` calls; accessibility/console errors were cleaned up (Base UI `render` buttons now set `nativeButton={false}` when rendering links; select roots supply `items` labels).
 
-Backend verification: `pizzaHub-back-end` integration suite passed **199/199** checks with a running server and real configured test keys.
+Backend verification: `pizzaHub-back-end` integration suite passed **218/218** checks with a running server and real configured test keys.
 
 Limitations / not tested end-to-end automatically:
 
