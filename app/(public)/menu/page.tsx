@@ -38,19 +38,38 @@ const SORT_OPTIONS = [
 function MenuBrowse() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") || "";
-  const initialSearch = searchParams.get("search") || "";
 
-  const [searchInput, setSearchInput] = React.useState(initialSearch);
-  const [search, setSearch] = React.useState(initialSearch);
-  const [category, setCategory] = React.useState(
-    MENU_CATEGORIES.includes(initialCategory as (typeof MENU_CATEGORIES)[number]) ? initialCategory : ""
+  // URL query params are the single source of truth for committed filters so
+  // category links, navbar resets and browser back/forward stay in sync.
+  const search = (searchParams.get("search") || "").trim();
+  const rawCategory = searchParams.get("category") || "";
+  const category = MENU_CATEGORIES.includes(rawCategory as (typeof MENU_CATEGORIES)[number])
+    ? rawCategory
+    : "";
+  const location = searchParams.get("location") || "";
+  const minPrice = searchParams.get("minPrice") || "";
+  const maxPrice = searchParams.get("maxPrice") || "";
+  const rawSort = searchParams.get("sort") || "newest";
+  const sort = SORT_OPTIONS.some((option) => option.value === rawSort) ? rawSort : "newest";
+  const rawPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+
+  const updateQuery = React.useCallback(
+    (changes: Record<string, string | number | null>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === null || value === undefined || value === "") next.delete(key);
+        else next.set(key, String(value));
+      }
+      const query = next.toString();
+      router.replace(query ? `/menu?${query}` : "/menu", { scroll: false });
+    },
+    [router, searchParams]
   );
-  const [location, setLocation] = React.useState(searchParams.get("location") || "");
-  const [minPrice, setMinPrice] = React.useState(searchParams.get("minPrice") || "");
-  const [maxPrice, setMaxPrice] = React.useState(searchParams.get("maxPrice") || "");
-  const [sort, setSort] = React.useState(searchParams.get("sort") || "newest");
-  const [page, setPage] = React.useState(1);
+
+  const [searchInput, setSearchInput] = React.useState(search);
+  const [prevUrlSearch, setPrevUrlSearch] = React.useState(search);
+  const [pendingSearch, setPendingSearch] = React.useState<string | null>(null);
   const [showFilters, setShowFilters] = React.useState(false);
 
   const [items, setItems] = React.useState<MenuItem[]>([]);
@@ -58,25 +77,27 @@ function MenuBrowse() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  // Adopt external search URL changes (navbar reset, back/forward) in the
+  // input without clobbering text typed while our own search update lands.
+  if (search !== prevUrlSearch) {
+    setPrevUrlSearch(search);
+    if (pendingSearch !== null && search === pendingSearch) {
+      setPendingSearch(null);
+    } else {
+      setPendingSearch(null);
+      setSearchInput(search);
+    }
+  }
 
   React.useEffect(() => {
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (category) params.set("category", category);
-    if (location.trim()) params.set("location", location.trim());
-    if (minPrice.trim()) params.set("minPrice", minPrice.trim());
-    if (maxPrice.trim()) params.set("maxPrice", maxPrice.trim());
-    if (sort && sort !== "newest") params.set("sort", sort);
-    const query = params.toString();
-    router.replace(query ? `/menu?${query}` : "/menu", { scroll: false });
-  }, [search, category, location, minPrice, maxPrice, sort, router]);
+    const timer = window.setTimeout(() => {
+      const next = searchInput.trim();
+      if (next === search) return;
+      setPendingSearch(next);
+      updateQuery({ search: next || null, page: null });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, search, updateQuery]);
 
   const loadItems = React.useCallback(async () => {
     await Promise.resolve();
@@ -115,13 +136,16 @@ function MenuBrowse() {
 
   const clearFilters = () => {
     setSearchInput("");
-    setSearch("");
-    setCategory("");
-    setLocation("");
-    setMinPrice("");
-    setMaxPrice("");
-    setSort("newest");
-    setPage(1);
+    setPendingSearch(search === "" ? null : "");
+    updateQuery({
+      search: null,
+      category: null,
+      location: null,
+      minPrice: null,
+      maxPrice: null,
+      sort: null,
+      page: null,
+    });
   };
 
   return (
@@ -164,8 +188,7 @@ function MenuBrowse() {
               items={SORT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
               onValueChange={(value) => {
                 if (typeof value === "string" && value) {
-                  setSort(value);
-                  setPage(1);
+                  updateQuery({ sort: value === "newest" ? null : value, page: null });
                 }
               }}
             >
@@ -200,10 +223,7 @@ function MenuBrowse() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => {
-              setCategory("");
-              setPage(1);
-            }}
+            onClick={() => updateQuery({ category: null, page: null })}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
               category === ""
@@ -217,10 +237,7 @@ function MenuBrowse() {
             <button
               key={option}
               type="button"
-              onClick={() => {
-                setCategory(option);
-                setPage(1);
-              }}
+              onClick={() => updateQuery({ category: option, page: null })}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 category === option
@@ -260,8 +277,10 @@ function MenuBrowse() {
                   value={category || null}
                   items={MENU_CATEGORIES.map((option) => ({ value: option, label: option }))}
                   onValueChange={(value) => {
-                    setCategory(typeof value === "string" ? value : "");
-                    setPage(1);
+                    updateQuery({
+                      category: typeof value === "string" && value ? value : null,
+                      page: null,
+                    });
                   }}
                 >
                   <SelectTrigger id="filter-category" className="w-full rounded-lg">
@@ -283,8 +302,7 @@ function MenuBrowse() {
                   id="filter-location"
                   value={location}
                   onChange={(event) => {
-                    setLocation(event.target.value);
-                    setPage(1);
+                    updateQuery({ location: event.target.value || null, page: null });
                   }}
                   placeholder="City, area or neighborhood"
                   className="rounded-lg"
@@ -306,8 +324,7 @@ function MenuBrowse() {
                       inputMode="decimal"
                       value={minPrice}
                       onChange={(event) => {
-                        setMinPrice(event.target.value);
-                        setPage(1);
+                        updateQuery({ minPrice: event.target.value || null, page: null });
                       }}
                       placeholder="0"
                       className="rounded-lg"
@@ -325,8 +342,7 @@ function MenuBrowse() {
                       inputMode="decimal"
                       value={maxPrice}
                       onChange={(event) => {
-                        setMaxPrice(event.target.value);
-                        setPage(1);
+                        updateQuery({ maxPrice: event.target.value || null, page: null });
                       }}
                       placeholder="50"
                       className="rounded-lg"
@@ -360,10 +376,7 @@ function MenuBrowse() {
             {category && (
               <button
                 type="button"
-                onClick={() => {
-                  setCategory("");
-                  setPage(1);
-                }}
+                onClick={() => updateQuery({ category: null, page: null })}
                 className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
               >
                 {category} <X className="size-3" />
@@ -408,7 +421,7 @@ function MenuBrowse() {
                       variant="outline"
                       size="sm"
                       disabled={!pagination.hasPrevPage}
-                      onClick={() => setPage((current) => Math.max(current - 1, 1))}
+                      onClick={() => updateQuery({ page: page > 2 ? page - 1 : null })}
                     >
                       Previous
                     </Button>
@@ -416,7 +429,7 @@ function MenuBrowse() {
                       variant="outline"
                       size="sm"
                       disabled={!pagination.hasNextPage}
-                      onClick={() => setPage((current) => current + 1)}
+                      onClick={() => updateQuery({ page: page + 1 })}
                     >
                       Next
                     </Button>

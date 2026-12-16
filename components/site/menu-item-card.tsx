@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export function MenuItemCard({ item, className }: { item: MenuItem; className?: string }) {
   const vendor = item.vendor;
   const vendorName = vendor?.businessName || vendor?.name || "PizzaHub Kitchen";
-  const location = vendor?.location || item.location;
+  const location = item.location || vendor?.location;
   const isPremium = Boolean(vendor && "isPremium" in vendor && vendor.isPremium);
 
   return (

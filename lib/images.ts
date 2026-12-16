@@ -31,6 +31,11 @@ export function normalizeImageSrc(src?: string | null): string | null {
     const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     if (!url.hostname) return null;
+    // Remote images must use HTTPS (matching next.config remotePatterns);
+    // plain HTTP is only valid for local development hosts.
+    if (url.protocol === "http:" && !["localhost", "127.0.0.1", "::1"].includes(url.hostname)) {
+      return null;
+    }
     return url.toString();
   } catch {
     return null;
